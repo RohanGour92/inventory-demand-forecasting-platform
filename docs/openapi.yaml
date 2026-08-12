@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: Inventory & Demand Forecasting API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4000/api
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200': { description: Healthy }
+  /auth/login:
+    post:
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email,password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200': { description: JWT token returned }
+  /products:
+    get:
+      summary: List products
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Product list }
+    post:
+      summary: Create product
+      security: [{ bearerAuth: [] }]
+      responses:
+        '201': { description: Product created }
+  /products/{id}/stock:
+    post:
+      summary: Create stock movement
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Stock updated }
+  /forecast/{productId}:
+    post:
+      summary: Generate demand forecast
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Forecast generated }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
